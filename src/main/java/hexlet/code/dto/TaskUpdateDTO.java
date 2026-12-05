@@ -9,6 +9,10 @@ import lombok.Getter;
 import lombok.Setter;
 import org.openapitools.jackson.nullable.JsonNullable;
 
+/**
+ * Частичное изменение задачи с различением отсутствующего поля и явного null. Пустой набор меток
+ * удаляет связи с метками, сохраняя сами метки в справочнике.
+ */
 @Getter
 @Setter
 public class TaskUpdateDTO {

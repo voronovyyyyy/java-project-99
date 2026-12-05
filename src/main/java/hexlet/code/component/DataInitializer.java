@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Создаёт начальные данные, сохраняя существующие записи и хешируя пароль администратора. */
 @Component
 @RequiredArgsConstructor
 public class DataInitializer implements ApplicationRunner {

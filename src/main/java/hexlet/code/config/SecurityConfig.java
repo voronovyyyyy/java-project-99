@@ -41,6 +41,13 @@ public class SecurityConfig {
         return new ProviderManager(provider);
     }
 
+    /**
+     * Создаёт ключ HS256 длиной не менее 32 байт. Без настроенного секрета ключ меняется при каждом
+     * запуске; профиль production требует JWT_SECRET в конфигурации.
+     *
+     * @param secret секрет подписи в кодировке UTF-8
+     * @return ключ для подписи и проверки JWT
+     */
     @Bean
     public SecretKey jwtKey(@Value("${jwt.secret:}") String secret) {
         byte[] bytes;

@@ -13,7 +13,7 @@ services:
         value: production
       - key: JDBC_DATABASE_URL
         fromDatabase:
-          name: page-analyzer-java-72-db
+          name: task-manager-java-99-db-showcase
           property: connectionString
       - key: DATABASE_SCHEMA
         value: task_manager

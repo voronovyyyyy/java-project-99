@@ -19,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Управляет пользователями, нормализует email и запрещает удаление назначенных исполнителей. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

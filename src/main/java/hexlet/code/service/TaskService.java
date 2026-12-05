@@ -25,6 +25,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Управляет задачами и их связями в общей транзакции; отсутствующие связанные объекты отклоняются.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

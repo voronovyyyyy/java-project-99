@@ -11,6 +11,13 @@ import org.springframework.stereotype.Component;
 public class UserAccess {
     private final UserRepository users;
 
+    /**
+     * Проверяет владельца по ID из JWT, чтобы смена email не лишала его доступа к своему аккаунту.
+     *
+     * @param id идентификатор изменяемого пользователя
+     * @param authentication результат аутентификации запроса
+     * @return true, если запрос выполняет владелец аккаунта
+     */
     public boolean isOwner(Long id, Authentication authentication) {
         if (authentication instanceof JwtAuthenticationToken token) {
             var userId = token.getToken().getClaimAsString("userId");

@@ -9,6 +9,13 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class DatabaseConfig {
+    /**
+     * Принимает JDBC URL и URL PostgreSQL от Render, сохраняя параметры подключения и учётные
+     * данные.
+     *
+     * @param properties настройки источника данных из активного профиля
+     * @return пул подключений к настроенной базе
+     */
     @Bean
     @ConfigurationProperties("spring.datasource.hikari")
     public HikariDataSource dataSource(DataSourceProperties properties) {

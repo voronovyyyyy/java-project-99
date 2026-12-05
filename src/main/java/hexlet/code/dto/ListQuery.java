@@ -9,6 +9,16 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.BindParam;
 
+/**
+ * Параметры списков React Admin: стабильная сортировка, выборка по ID и полуоткрытый диапазон.
+ * Отсутствие границ диапазона означает возврат всех найденных записей.
+ *
+ * @param start индекс первой записи, начиная с нуля
+ * @param end индекс первой записи за пределами диапазона
+ * @param sortBy публичное имя поля сортировки
+ * @param order направление ASC или DESC
+ * @param ids идентификаторы для выборки связанных записей
+ */
 public record ListQuery(
         @BindParam("_start") @Min(0) Integer start,
         @BindParam("_end") @Min(0) Integer end,
@@ -27,11 +37,11 @@ public record ListQuery(
     }
 
     public <T> ResponseEntity<List<T>> response(List<T> values) {
-        int from = Math.min(start == null ? 0 : start, values.size());
-        int to = Math.min(end == null ? values.size() : end, values.size());
-        if (to < from) {
+        if (end != null && end < (start == null ? 0 : start)) {
             throw new BadRequestException("Конец диапазона не может быть меньше начала");
         }
+        int from = Math.min(start == null ? 0 : start, values.size());
+        int to = Math.min(end == null ? values.size() : end, values.size());
         return ResponseEntity.ok()
                 .header("X-Total-Count", String.valueOf(values.size()))
                 .header("Access-Control-Expose-Headers", "X-Total-Count")

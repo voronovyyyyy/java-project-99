@@ -7,6 +7,10 @@ import lombok.Getter;
 import lombok.Setter;
 import org.openapitools.jackson.nullable.JsonNullable;
 
+/**
+ * Частичное изменение пользователя: отсутствующее поле сохраняет значение, явный null очищает
+ * необязательные поля. Email и пароль проверяются также при передаче null.
+ */
 @Getter
 @Setter
 public class UserUpdateDTO {

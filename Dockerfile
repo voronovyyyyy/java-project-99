@@ -3,7 +3,7 @@ WORKDIR /workspace
 RUN apk add --no-cache bash
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY scripts/build-frontend.mjs scripts/build-frontend.mjs
+COPY scripts scripts
 RUN npm run build
 
 FROM eclipse-temurin:21-jdk-alpine AS build

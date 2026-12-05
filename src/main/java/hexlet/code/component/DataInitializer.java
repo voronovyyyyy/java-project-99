@@ -15,7 +15,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Создаёт начальные данные, сохраняя существующие записи и хешируя пароль администратора. */
+/**
+ * Создаёт начальные данные, сохраняя существующие записи и хешируя пароль администратора.
+ * Пользовательские имена и слаги статусов не перезаписываются при повторном запуске.
+ */
 @Component
 @RequiredArgsConstructor
 public class DataInitializer implements ApplicationRunner {
@@ -43,7 +46,8 @@ public class DataInitializer implements ApplicationRunner {
         defaults.put("published", "Published");
         defaults.forEach(
                 (slug, name) -> {
-                    if (statuses.findBySlug(slug).isEmpty()) {
+                    if (statuses.findBySlug(slug).isEmpty()
+                            && statuses.findByName(name).isEmpty()) {
                         var status = new TaskStatus();
                         status.setName(name);
                         status.setSlug(slug);

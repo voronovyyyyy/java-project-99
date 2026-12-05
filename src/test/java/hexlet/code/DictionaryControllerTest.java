@@ -129,6 +129,23 @@ class DictionaryControllerTest extends ApiTestSupport {
     }
 
     @Test
+    void renamedDefaultStatusDoesNotBreakInitialization() throws Exception {
+        var draft = statuses.findBySlug("draft").orElseThrow();
+        mvc.perform(
+                        put("/api/task_statuses/{id}", draft.getId())
+                                .header("Authorization", authorization)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"slug\":\"renamed_draft\"}"))
+                .andExpect(status().isOk());
+
+        initializer.run(new org.springframework.boot.DefaultApplicationArguments());
+
+        assertThat(statuses.count()).isEqualTo(5);
+        assertThat(statuses.findBySlug("renamed_draft").orElseThrow().getId())
+                .isEqualTo(draft.getId());
+    }
+
+    @Test
     void labelLengthIsValidated() throws Exception {
         for (var name : new String[] {"ab", "a".repeat(1001)}) {
             mvc.perform(

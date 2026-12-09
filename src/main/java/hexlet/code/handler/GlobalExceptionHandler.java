@@ -4,8 +4,7 @@ import hexlet.code.exception.BadRequestException;
 import hexlet.code.exception.ResourceNotFoundException;
 import io.sentry.Sentry;
 import jakarta.validation.ConstraintViolationException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,9 +19,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 /** Преобразует ошибки в ответы API и отправляет непредвиденные исключения в коллектор. */
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
-    private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
     public record ApiError(int status, String message) {}
 
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -77,7 +75,7 @@ public class GlobalExceptionHandler {
                                     response.getStatusCode().value(),
                                     response.getBody().getTitle()));
         }
-        LOG.error("Unexpected request failure", exception);
+        log.error("Unexpected request failure", exception);
         Sentry.captureException(exception);
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "Внутренняя ошибка сервера");
     }

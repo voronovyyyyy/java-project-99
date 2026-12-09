@@ -5,14 +5,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 class TaskQueryTest extends ApiTestSupport {
-    @Autowired private EntityManager entityManager;
     @Autowired private EntityManagerFactory entityManagerFactory;
 
     @Test
@@ -21,8 +19,6 @@ class TaskQueryTest extends ApiTestSupport {
         createTask("First", "draft", admin, bug);
         createTask("Second", "to_review", null, bug);
         createTask("Third", "published", null);
-        entityManager.flush();
-        entityManager.clear();
 
         var statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         var wasEnabled = statistics.isStatisticsEnabled();

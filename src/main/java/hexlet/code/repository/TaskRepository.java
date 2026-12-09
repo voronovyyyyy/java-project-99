@@ -19,10 +19,4 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
     @Override
     @EntityGraph(attributePaths = {"taskStatus", "labels"})
     List<Task> findAll(Specification<Task> specification, Sort sort);
-
-    boolean existsByAssigneeId(Long id);
-
-    boolean existsByTaskStatusId(Long id);
-
-    boolean existsByLabelsId(Long id);
 }

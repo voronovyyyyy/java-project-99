@@ -4,6 +4,7 @@ import hexlet.code.dto.AuthRequest;
 import hexlet.code.repository.UserRepository;
 import hexlet.code.service.TokenService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -21,10 +22,7 @@ public class AuthController {
 
     @PostMapping("/api/login")
     @SecurityRequirements
-    public String login(@RequestBody AuthRequest request) {
-        if (request.username() == null || request.password() == null) {
-            throw new BadCredentialsException("Неверный логин или пароль");
-        }
+    public String login(@Valid @RequestBody AuthRequest request) {
         var authentication =
                 authenticationManager.authenticate(
                         new UsernamePasswordAuthenticationToken(

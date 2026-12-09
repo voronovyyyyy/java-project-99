@@ -42,20 +42,9 @@ class TaskControllerTest extends ApiTestSupport {
     @Test
     void createWithRelations() throws Exception {
         var bug = labels.findByName("bug").orElseThrow();
-        var input =
-                java.util.Map.of(
-                        "title",
-                        "New task",
-                        "content",
-                        "Details",
-                        "status",
-                        "draft",
-                        "assignee_id",
-                        admin.getId(),
-                        "index",
-                        12,
-                        "taskLabelIds",
-                        java.util.List.of(bug.getId()));
+        var input = fixture("task-create");
+        input.put("assignee_id", admin.getId());
+        input.putArray("taskLabelIds").add(bug.getId());
         var response =
                 mvc.perform(
                                 post("/api/tasks")
@@ -66,10 +55,13 @@ class TaskControllerTest extends ApiTestSupport {
                         .andExpect(jsonPath("$.title").value("New task"))
                         .andExpect(jsonPath("$.index").value(12))
                         .andReturn();
-        var task = tasks.findById(body(response).get("id").asLong()).orElseThrow();
-        assertThat(task.getTaskStatus().getSlug()).isEqualTo("draft");
-        assertThat(task.getAssignee().getId()).isEqualTo(admin.getId());
-        assertThat(task.getLabels()).containsExactly(bug);
+        mvc.perform(
+                        get("/api/tasks/{id}", body(response).get("id").asLong())
+                                .header("Authorization", authorization))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("draft"))
+                .andExpect(jsonPath("$.assignee_id").value(admin.getId()))
+                .andExpect(jsonPath("$.taskLabelIds[0]").value(bug.getId()));
     }
 
     @Test
@@ -78,7 +70,7 @@ class TaskControllerTest extends ApiTestSupport {
                         post("/api/tasks")
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"title\":\"Minimal\",\"status\":\"draft\"}"))
+                                .content(fixture("task-minimal").toString()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.taskLabelIds").isEmpty());
     }
@@ -90,7 +82,7 @@ class TaskControllerTest extends ApiTestSupport {
                         put("/api/tasks/{id}", task.getId())
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"title\":\"After\",\"content\":\"New content\"}"))
+                                .content(fixture("task-update-title").toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("After"))
                 .andExpect(jsonPath("$.status").value("draft"))
@@ -103,20 +95,19 @@ class TaskControllerTest extends ApiTestSupport {
         var bug = labels.findByName("bug").orElseThrow();
         var feature = labels.findByName("feature").orElseThrow();
         var task = createTask("Before", "draft", admin, bug);
-        var input =
-                "{\"status\":\"published\",\"assignee_id\":null,\"content\":null,\"index\":42,\"taskLabelIds\":["
-                        + feature.getId()
-                        + "]}";
+        var input = fixture("task-update-relations");
+        input.putArray("taskLabelIds").add(feature.getId());
         mvc.perform(
                         put("/api/tasks/{id}", task.getId())
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(input))
+                                .content(input.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("published"))
                 .andExpect(jsonPath("$.taskLabelIds[0]").value(feature.getId()));
-        assertThat(task.getAssignee()).isNull();
-        assertThat(task.getDescription()).isNull();
+        var saved = tasks.findById(task.getId()).orElseThrow();
+        assertThat(saved.getAssignee()).isNull();
+        assertThat(saved.getDescription()).isNull();
     }
 
     @Test
@@ -126,7 +117,7 @@ class TaskControllerTest extends ApiTestSupport {
                         put("/api/tasks/{id}", task.getId())
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"taskLabelIds\":[]}"))
+                                .content(fixture("task-clear-labels").toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.taskLabelIds").isEmpty());
         assertThat(labels.findByName("bug")).isPresent();
@@ -146,18 +137,18 @@ class TaskControllerTest extends ApiTestSupport {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "{}",
-                "{\"title\":\"\",\"status\":\"draft\"}",
-                "{\"title\":\"Title\",\"status\":\"unknown\"}",
-                "{\"title\":\"Title\",\"status\":\"draft\",\"assignee_id\":999999999}",
-                "{\"title\":\"Title\",\"status\":\"draft\",\"taskLabelIds\":[999999999]}"
+                "empty",
+                "task-empty-title",
+                "task-unknown-status",
+                "task-unknown-assignee",
+                "task-unknown-label"
             })
     void invalidCreateReturns400(String input) throws Exception {
         mvc.perform(
                         post("/api/tasks")
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(input))
+                                .content(fixture(input).toString()))
                 .andExpect(status().isBadRequest());
         assertThat(tasks.count()).isZero();
     }
@@ -165,11 +156,11 @@ class TaskControllerTest extends ApiTestSupport {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "{\"title\":null}",
-                "{\"status\":null}",
-                "{\"status\":\"unknown\"}",
-                "{\"assignee_id\":999999999}",
-                "{\"taskLabelIds\":[999999999]}"
+                "task-update-null-title",
+                "task-update-null-status",
+                "task-update-unknown-status",
+                "task-update-unknown-assignee",
+                "task-update-unknown-label"
             })
     void invalidUpdateReturns400(String input) throws Exception {
         var task = createTask("Unchanged", "draft", null);
@@ -177,7 +168,7 @@ class TaskControllerTest extends ApiTestSupport {
                         put("/api/tasks/{id}", task.getId())
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(input))
+                                .content(fixture(input).toString()))
                 .andExpect(status().isBadRequest());
     }
 

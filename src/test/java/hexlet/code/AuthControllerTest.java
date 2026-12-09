@@ -21,8 +21,7 @@ class AuthControllerTest extends ApiTestSupport {
                 mvc.perform(
                                 post("/api/login")
                                         .contentType(MediaType.APPLICATION_JSON)
-                                        .content(
-                                                "{\"username\":\"hexlet@example.com\",\"password\":\"qwerty\"}"))
+                                        .content(fixture("login").toString()))
                         .andExpect(status().isOk())
                         .andReturn();
         var token = response.getResponse().getContentAsString();
@@ -35,14 +34,20 @@ class AuthControllerTest extends ApiTestSupport {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "{\"username\":\"nobody@example.com\",\"password\":\"qwerty\"}",
-                "{\"username\":\"hexlet@example.com\",\"password\":\"wrong\"}",
-                "{}",
-                "{\"username\":\"hexlet@example.com\"}",
-                "{\"username\":null,\"password\":null}"
+                "login-unknown-user",
+                "login-wrong-password",
+                "empty",
+                "login-missing-password",
+                "login-null-fields",
+                "login-invalid-email",
+                "login-blank-username",
+                "login-blank-password"
             })
     void invalidCredentialsReturn401(String input) throws Exception {
-        mvc.perform(post("/api/login").contentType(MediaType.APPLICATION_JSON).content(input))
+        mvc.perform(
+                        post("/api/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(fixture(input).toString()))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -73,7 +78,7 @@ class AuthControllerTest extends ApiTestSupport {
         mvc.perform(
                         request(HttpMethod.valueOf(method), path)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{}"))
+                                .content(fixture("empty").toString()))
                 .andExpect(status().isUnauthorized());
     }
 

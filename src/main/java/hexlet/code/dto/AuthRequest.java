@@ -1,3 +1,6 @@
 package hexlet.code.dto;
 
-public record AuthRequest(String username, String password) {}
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+public record AuthRequest(@NotBlank @Email String username, @NotBlank String password) {}

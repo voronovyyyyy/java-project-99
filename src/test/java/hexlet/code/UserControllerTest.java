@@ -40,8 +40,7 @@ class UserControllerTest extends ApiTestSupport {
                         post("/api/users")
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(
-                                        "{\"email\":\"john@example.com\",\"firstName\":\"John\",\"lastName\":\"Doe\",\"password\":\"secret\"}"))
+                                .content(fixture("user-create").toString()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.firstName").value("John"))
                 .andExpect(jsonPath("$.password").doesNotExist());
@@ -51,18 +50,13 @@ class UserControllerTest extends ApiTestSupport {
 
     @ParameterizedTest
     @ValueSource(
-            strings = {
-                "{}",
-                "{\"email\":\"broken\",\"password\":\"secret\"}",
-                "{\"email\":\"john@example.com\",\"password\":\"ab\"}",
-                "{\"email\":\"john@example.com\",\"password\":null}"
-            })
+            strings = {"empty", "user-invalid-email", "user-short-password", "user-null-password"})
     void invalidCreateReturns400(String input) throws Exception {
         mvc.perform(
                         post("/api/users")
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(input))
+                                .content(fixture(input).toString()))
                 .andExpect(status().isBadRequest());
         assertThat(users.count()).isEqualTo(1);
     }
@@ -73,9 +67,39 @@ class UserControllerTest extends ApiTestSupport {
                         post("/api/users")
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(
-                                        "{\"email\":\"hexlet@example.com\",\"password\":\"secret\"}"))
+                                .content(fixture("user-duplicate-email").toString()))
                 .andExpect(status().isBadRequest());
+        assertThat(users.count()).isEqualTo(1);
+    }
+
+    @Test
+    void duplicateEmailUpdateRollsBackOtherChanges() throws Exception {
+        var other = createUser("john@example.com");
+        var input = fixture("user-update-name").put("email", other.getEmail());
+        mvc.perform(
+                        put("/api/users/{id}", admin.getId())
+                                .header("Authorization", authorization)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(input.toString()))
+                .andExpect(status().isBadRequest());
+
+        var saved = users.findById(admin.getId()).orElseThrow();
+        assertThat(saved.getEmail()).isEqualTo(admin.getEmail());
+        assertThat(saved.getFirstName()).isEqualTo(admin.getFirstName());
+        assertThat(saved.getLastName()).isEqualTo(admin.getLastName());
+        assertThat(users.existsById(other.getId())).isTrue();
+    }
+
+    @Test
+    void emailIsNormalizedBeforeDatabaseUniquenessCheck() throws Exception {
+        var input = fixture("user-create").put("email", "HEXLET@example.com");
+        mvc.perform(
+                        post("/api/users")
+                                .header("Authorization", authorization)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(input.toString()))
+                .andExpect(status().isBadRequest());
+        assertThat(users.count()).isEqualTo(1);
     }
 
     @Test
@@ -85,7 +109,7 @@ class UserControllerTest extends ApiTestSupport {
                         put("/api/users/{id}", admin.getId())
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"firstName\":\"Updated\",\"lastName\":null}"))
+                                .content(fixture("user-update-name").toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("Updated"))
                 .andExpect(jsonPath("$.email").value("hexlet@example.com"));
@@ -100,8 +124,7 @@ class UserControllerTest extends ApiTestSupport {
                         put("/api/users/{id}", admin.getId())
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(
-                                        "{\"email\":\"new@example.com\",\"password\":\"new-password\"}"))
+                                .content(fixture("user-update-credentials").toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("new@example.com"));
         assertThat(
@@ -114,17 +137,17 @@ class UserControllerTest extends ApiTestSupport {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "{\"email\":null}",
-                "{\"email\":\"bad\"}",
-                "{\"password\":\"ab\"}",
-                "{\"password\":null}"
+                "user-update-null-email",
+                "user-update-invalid-email",
+                "user-update-short-password",
+                "user-update-null-password"
             })
     void invalidUpdateReturns400(String input) throws Exception {
         mvc.perform(
                         put("/api/users/{id}", admin.getId())
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content(input))
+                                .content(fixture(input).toString()))
                 .andExpect(status().isBadRequest());
     }
 
@@ -135,9 +158,9 @@ class UserControllerTest extends ApiTestSupport {
                         put("/api/users/{id}", user.getId())
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"firstName\":\"Hacked\"}"))
+                                .content(fixture("user-forbidden-update").toString()))
                 .andExpect(status().isForbidden());
-        assertThat(user.getFirstName()).isEqualTo("John");
+        assertThat(users.findById(user.getId()).orElseThrow().getFirstName()).isEqualTo("John");
     }
 
     @Test

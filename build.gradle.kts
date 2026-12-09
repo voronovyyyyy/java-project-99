@@ -1,5 +1,4 @@
 plugins {
-    java
     jacoco
     application
     id("org.springframework.boot") version "3.5.16"

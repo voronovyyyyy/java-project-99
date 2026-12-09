@@ -2,6 +2,7 @@ package hexlet.code;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import hexlet.code.component.DataInitializer;
 import hexlet.code.model.Label;
 import hexlet.code.model.Task;
@@ -11,8 +12,6 @@ import hexlet.code.repository.TaskRepository;
 import hexlet.code.repository.TaskStatusRepository;
 import hexlet.code.repository.UserRepository;
 import hexlet.code.service.TokenService;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -22,12 +21,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Transactional
 abstract class ApiTestSupport {
     @Autowired protected MockMvc mvc;
     @Autowired protected ObjectMapper json;
@@ -53,23 +50,17 @@ abstract class ApiTestSupport {
     }
 
     protected User createUser(String email) {
-        var user = new User();
-        user.setEmail(email);
-        user.setFirstName("John");
-        user.setLastName("Doe");
-        user.setPassword(encoder.encode("secret"));
-        return users.saveAndFlush(user);
+        return users.saveAndFlush(TestFixtures.user(email, encoder));
     }
 
     protected Task createTask(String title, String status, User assignee, Label... taskLabels) {
-        var task = new Task();
-        task.setName(title);
-        task.setDescription("Task description");
-        task.setIndex(10);
-        task.setTaskStatus(statuses.findBySlug(status).orElseThrow());
-        task.setAssignee(assignee);
-        task.setLabels(new LinkedHashSet<>(Arrays.asList(taskLabels)));
-        return tasks.saveAndFlush(task);
+        return tasks.saveAndFlush(
+                TestFixtures.task(
+                        title, statuses.findBySlug(status).orElseThrow(), assignee, taskLabels));
+    }
+
+    protected ObjectNode fixture(String name) {
+        return TestFixtures.request(name);
     }
 
     protected JsonNode body(MvcResult result) throws Exception {

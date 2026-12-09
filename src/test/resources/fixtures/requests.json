@@ -1,0 +1,173 @@
+{
+  "empty": {},
+  "login": {
+    "username": "hexlet@example.com",
+    "password": "qwerty"
+  },
+  "login-unknown-user": {
+    "username": "nobody@example.com",
+    "password": "qwerty"
+  },
+  "login-wrong-password": {
+    "username": "hexlet@example.com",
+    "password": "wrong"
+  },
+  "login-missing-password": {
+    "username": "hexlet@example.com"
+  },
+  "login-null-fields": {
+    "username": null,
+    "password": null
+  },
+  "login-invalid-email": {
+    "username": "broken",
+    "password": "qwerty"
+  },
+  "login-blank-username": {
+    "username": " ",
+    "password": "qwerty"
+  },
+  "login-blank-password": {
+    "username": "hexlet@example.com",
+    "password": " "
+  },
+  "user-create": {
+    "email": "john@example.com",
+    "firstName": "John",
+    "lastName": "Doe",
+    "password": "secret"
+  },
+  "user-invalid-email": {
+    "email": "broken",
+    "password": "secret"
+  },
+  "user-short-password": {
+    "email": "john@example.com",
+    "password": "ab"
+  },
+  "user-null-password": {
+    "email": "john@example.com",
+    "password": null
+  },
+  "user-duplicate-email": {
+    "email": "hexlet@example.com",
+    "password": "secret"
+  },
+  "user-update-name": {
+    "firstName": "Updated",
+    "lastName": null
+  },
+  "user-update-credentials": {
+    "email": "new@example.com",
+    "password": "new-password"
+  },
+  "user-update-null-email": {
+    "email": null
+  },
+  "user-update-invalid-email": {
+    "email": "bad"
+  },
+  "user-update-short-password": {
+    "password": "ab"
+  },
+  "user-update-null-password": {
+    "password": null
+  },
+  "user-forbidden-update": {
+    "firstName": "Hacked"
+  },
+  "dictionary-create": {
+    "name": "New item",
+    "slug": "new_item"
+  },
+  "dictionary-update": {
+    "name": "Updated item"
+  },
+  "dictionary-empty-fields": {
+    "name": "",
+    "slug": ""
+  },
+  "dictionary-null-name": {
+    "name": null
+  },
+  "status-rename-slug": {
+    "slug": "renamed_draft"
+  },
+  "label-duplicate": {
+    "name": "bug"
+  },
+  "status-duplicate-slug": {
+    "name": "New name",
+    "slug": "draft"
+  },
+  "status-duplicate-name": {
+    "name": "Draft",
+    "slug": "new_slug"
+  },
+  "task-create": {
+    "title": "New task",
+    "content": "Details",
+    "status": "draft",
+    "index": 12
+  },
+  "task-persisted": {
+    "title": "Fixture task",
+    "content": "Task description",
+    "status": "draft",
+    "index": 10
+  },
+  "task-minimal": {
+    "title": "Minimal",
+    "status": "draft"
+  },
+  "task-update-title": {
+    "title": "After",
+    "content": "New content"
+  },
+  "task-update-relations": {
+    "status": "published",
+    "assignee_id": null,
+    "content": null,
+    "index": 42
+  },
+  "task-clear-labels": {
+    "taskLabelIds": []
+  },
+  "task-empty-title": {
+    "title": "",
+    "status": "draft"
+  },
+  "task-unknown-status": {
+    "title": "Title",
+    "status": "unknown"
+  },
+  "task-unknown-assignee": {
+    "title": "Title",
+    "status": "draft",
+    "assignee_id": 999999999
+  },
+  "task-unknown-label": {
+    "title": "Title",
+    "status": "draft",
+    "taskLabelIds": [
+      999999999
+    ]
+  },
+  "task-update-null-title": {
+    "title": null
+  },
+  "task-update-null-status": {
+    "status": null
+  },
+  "task-update-unknown-status": {
+    "status": "unknown"
+  },
+  "task-update-unknown-assignee": {
+    "assignee_id": 999999999
+  },
+  "task-update-unknown-label": {
+    "taskLabelIds": [
+      999999999
+    ]
+  }
+}

@@ -48,7 +48,7 @@ class DictionaryControllerTest extends ApiTestSupport {
                         post("/api/" + resource)
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"name\":\"New item\",\"slug\":\"new_item\"}"))
+                                .content(fixture("dictionary-create").toString()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("New item"));
         assertThat(
@@ -65,7 +65,7 @@ class DictionaryControllerTest extends ApiTestSupport {
                         put("/api/{resource}/{id}", resource, existingId(resource))
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"name\":\"Updated item\"}"))
+                                .content(fixture("dictionary-update").toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Updated item"));
         if (resource.equals("task_statuses")) {
@@ -87,6 +87,31 @@ class DictionaryControllerTest extends ApiTestSupport {
 
     @ParameterizedTest
     @ValueSource(strings = {"task_statuses", "labels"})
+    void duplicateUpdateRollsBack(String resource) throws Exception {
+        var id = existingId(resource);
+        var input = fixture("dictionary-update");
+        input.put("name", resource.equals("labels") ? "feature" : "ToReview");
+        input.put("slug", "changed_before_conflict");
+        mvc.perform(
+                        put("/api/{resource}/{id}", resource, id)
+                                .header("Authorization", authorization)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(input.toString()))
+                .andExpect(status().isBadRequest());
+
+        if (resource.equals("labels")) {
+            assertThat(labels.findById(id).orElseThrow().getName()).isEqualTo("bug");
+            assertThat(labels.count()).isEqualTo(2);
+        } else {
+            var saved = statuses.findById(id).orElseThrow();
+            assertThat(saved.getName()).isEqualTo("Draft");
+            assertThat(saved.getSlug()).isEqualTo("draft");
+            assertThat(statuses.count()).isEqualTo(5);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"task_statuses", "labels"})
     void cannotDeleteLinked(String resource) throws Exception {
         var bug = labels.findByName("bug").orElseThrow();
         createTask("Linked", "draft", null, bug);
@@ -95,6 +120,9 @@ class DictionaryControllerTest extends ApiTestSupport {
                                 .header("Authorization", authorization))
                 .andExpect(status().isBadRequest());
         assertThat(tasks.count()).isEqualTo(1);
+        var id = existingId(resource);
+        assertThat(resource.equals("labels") ? labels.existsById(id) : statuses.existsById(id))
+                .isTrue();
     }
 
     @ParameterizedTest
@@ -104,7 +132,7 @@ class DictionaryControllerTest extends ApiTestSupport {
                         post("/api/" + resource)
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"name\":\"\",\"slug\":\"\"}"))
+                                .content(fixture("dictionary-empty-fields").toString()))
                 .andExpect(status().isBadRequest());
     }
 
@@ -115,7 +143,7 @@ class DictionaryControllerTest extends ApiTestSupport {
                         put("/api/{resource}/{id}", resource, existingId(resource))
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"name\":null}"))
+                                .content(fixture("dictionary-null-name").toString()))
                 .andExpect(status().isBadRequest());
     }
 
@@ -135,7 +163,7 @@ class DictionaryControllerTest extends ApiTestSupport {
                         put("/api/task_statuses/{id}", draft.getId())
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"slug\":\"renamed_draft\"}"))
+                                .content(fixture("status-rename-slug").toString()))
                 .andExpect(status().isOk());
 
         initializer.run(new org.springframework.boot.DefaultApplicationArguments());
@@ -148,13 +176,12 @@ class DictionaryControllerTest extends ApiTestSupport {
     @Test
     void labelLengthIsValidated() throws Exception {
         for (var name : new String[] {"ab", "a".repeat(1001)}) {
+            var input = fixture("dictionary-create").put("name", name);
             mvc.perform(
                             post("/api/labels")
                                     .header("Authorization", authorization)
                                     .contentType(MediaType.APPLICATION_JSON)
-                                    .content(
-                                            json.writeValueAsString(
-                                                    java.util.Map.of("name", name))))
+                                    .content(input.toString()))
                     .andExpect(status().isBadRequest());
         }
     }
@@ -165,19 +192,19 @@ class DictionaryControllerTest extends ApiTestSupport {
                         post("/api/labels")
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"name\":\"bug\"}"))
+                                .content(fixture("label-duplicate").toString()))
                 .andExpect(status().isBadRequest());
         mvc.perform(
                         post("/api/task_statuses")
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"name\":\"New name\",\"slug\":\"draft\"}"))
+                                .content(fixture("status-duplicate-slug").toString()))
                 .andExpect(status().isBadRequest());
         mvc.perform(
                         post("/api/task_statuses")
                                 .header("Authorization", authorization)
                                 .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"name\":\"Draft\",\"slug\":\"new_slug\"}"))
+                                .content(fixture("status-duplicate-name").toString()))
                 .andExpect(status().isBadRequest());
     }
 }
